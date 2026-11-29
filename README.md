@@ -1,8 +1,10 @@
 # Padel Club
 
+**Live system:** https://nchachiaieu2024ui.z1.web.core.windows.net (the UI on Azure; it calls the two services below). If nobody used it for a while, the first click may take up to a minute while Azure wakes the services and their databases.
+
 ## Overview
 
-A small backend for a padel club of a few hundred members. In Assignment 1 it was one Flask app with one SQLite database. In Assignment 2 it is being split into two services, one per feature domain, each with its own database:
+A small backend for a padel club of a few hundred members. In Assignment 1 it was one Flask app with one SQLite database. In Assignment 2 it is split into two services, one per feature domain, each with its own database:
 
 - **bookings** (`services/bookings/`): members register and log in, see the club's four courts, check a court's schedule for a day, book a 60 or 90 minute slot between 08:00 and 23:00, and cancel their own bookings. Double-bookings are rejected.
 - **ladder** (`services/ladder/`): members join the ladder under a nickname, record doubles matches they played in, and climb a leaderboard ranked by Elo rating (everyone starts at 1000).
@@ -18,7 +20,7 @@ services/
 ui/                   the static web page: index.html, app.js, style.css, config.js
 db/init.sql           creates the two local databases and their logins
 docker-compose.yml    the whole system on one machine
-.github/workflows/    ci.yml: the checks every push and pull request must pass
+.github/workflows/    ci.yml: the checks every push and pull request must pass; deploy.yml: every merge to main goes to Azure
 ruff.toml             lint settings for both services
 ```
 
@@ -63,7 +65,7 @@ DATABASE_URL="mssql://bookings_user:$BOOKINGS_DB_PASSWORD@localhost:1433/booking
 
 ## Database migrations
 
-Each service has a `migrations/` folder with numbered SQL files (`001_init.sql`, `002_...`). On start, the service runs the files it has not run before, in order, and records each one in its `schema_migrations` table. A second start applies nothing. Each file runs in one transaction, so a failing migration changes nothing. Applied files are never edited; a fix goes in a new file.
+Each service has a `migrations/` folder with numbered SQL files (`001_init.sql`, and in the ladder `002_add_wins.sql`, which adds a `wins` column to a table that already holds players and fills it in from their matches). On start, the service runs the files it has not run before, in order, and records each one in its `schema_migrations` table. A second start applies nothing. Each file runs in one transaction, so a failing migration changes nothing. Applied files are never edited; a fix goes in a new file.
 
 ## Configuration
 
