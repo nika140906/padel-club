@@ -42,9 +42,10 @@ async function api(baseUrl, path, { method = "GET", body } = {}) {
     logOut("Your login has expired. Please log in again.");
   }
   if (!response.ok) {
-    // On Azure, the first request after a quiet period wakes the container and
-    // the database. Until they are ready, Azure itself answers 503 without our
-    // {"error": ...} body, so explain that instead of showing a bare code.
+    // A 503 without our {"error": ...} body comes from in front of the service,
+    // for example Azure when a container cannot start yet, so explain it instead
+    // of showing a bare code. (A service that is only waking up usually hits
+    // the timeout instead, see ServiceDown.)
     const fallback = response.status === 503
       ? "the service is starting up after being idle. Try again in a minute"
       : `request failed (${response.status})`;
